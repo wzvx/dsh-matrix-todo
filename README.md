@@ -59,7 +59,7 @@ dsh plugin --profile desktop add dsh-matrix-todo
 从源码目录安装（想直接改代码的人）：
 
 ```bash
-git clone https://github.com/Zhang-Eli/dsh-matrix-todo.git
+git clone https://github.com/wzvx/dsh-matrix-todo.git
 ```
 
 然后在 Harness 插件管理工具里：
@@ -142,4 +142,4 @@ dsh plugin --profile desktop remove dsh-matrix-todo
 
 ## 7. License
 
-MIT © Zhang-Eli，详见 `LICENSE`。
+MIT © wzvx，详见 `LICENSE`。

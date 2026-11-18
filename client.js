@@ -47,9 +47,9 @@ window.__ModuleLoader__.load({
     };
 
     /** Author links shown at the foot of the settings panel (external, new tab). */
-    const AUTHOR_NAME = 'Zhang-Eli';
+    const AUTHOR_NAME = 'wzvx';
     const AUTHOR_URL = 'https://github.com/' + AUTHOR_NAME;
-    const REPO_URL = 'https://github.com/Zhang-Eli/dsh-matrix-todo';
+    const REPO_URL = 'https://github.com/wzvx/dsh-matrix-todo';
     const ISSUES_URL = REPO_URL + '/issues';
 
     /** Keep a split ratio inside the range the Host accepts. */

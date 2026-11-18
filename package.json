@@ -4,14 +4,14 @@
   "type": "module",
   "description": "Eisenhower-matrix to-do list for DeepSeek Harness: four importance/urgency quadrants, drag sorting, due dates, completed view and minimal theme-aware styling.",
   "license": "MIT",
-  "author": "Zhang-Eli",
+  "author": "wzvx",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Zhang-Eli/dsh-matrix-todo.git"
+    "url": "git+https://github.com/wzvx/dsh-matrix-todo.git"
   },
-  "homepage": "https://github.com/Zhang-Eli/dsh-matrix-todo#readme",
+  "homepage": "https://github.com/wzvx/dsh-matrix-todo#readme",
   "bugs": {
-    "url": "https://github.com/Zhang-Eli/dsh-matrix-todo/issues"
+    "url": "https://github.com/wzvx/dsh-matrix-todo/issues"
   },
   "engines": {
     "node": ">=22"

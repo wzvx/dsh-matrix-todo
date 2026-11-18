@@ -8,11 +8,11 @@
 | 项目 | 值 |
 | --- | --- |
 | 仓库路径 | `D:\Documents\deepseek-harness\default-workspace\matrix-todo` |
-| 远端 | https://github.com/Zhang-Eli/dsh-matrix-todo（`origin`，分支 `main`） |
+| 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
 | git HEAD | `4bd19e4` feat: first-run localized guide to-dos behind a one-shot seeded flag (1.1.0) |
 | tag | `v1.0.0`、`v1.0.1`、`v1.1.0`（工作区干净） |
 | npm | `dsh-matrix-todo@1.1.0`（latest），1.1.0 shasum `f906e2ee430cc18f2a1f496ac05611ba1901af0d` |
-| GitHub Release | https://github.com/Zhang-Eli/dsh-matrix-todo/releases/tag/v1.1.0 |
+| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.0 |
 | 本地安装 | profile `desktop` 的 `package.json:13` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
 | 校验基线 | 三个 JS 文件 `node --check` 通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（见第 3 节） |
