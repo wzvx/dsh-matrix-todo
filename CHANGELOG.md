@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- GitHub account rename: the repository moved from
+  `Zhang-Eli/dsh-matrix-todo` to `wzvx/dsh-matrix-todo`. Package metadata
+  (author/repository/homepage/bugs), README links, LICENSE and the settings
+  panel footer ("Developed by wzvx", repo/issues links) now point at the new
+  handle. No functional changes.
+
 ## 1.1.0
 
 - First-run guide: when the panel opens on an empty store, the client sends

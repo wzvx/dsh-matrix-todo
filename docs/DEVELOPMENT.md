@@ -7,7 +7,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 仓库路径 | `D:\Documents\deepseek-harness\default-workspace\matrix-todo` |
+| 仓库路径 | `C:\Users\Administrator\Documents\dsh-matrix-todo\dsh-matrix-todo` |
 | 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
 | git HEAD | `4bd19e4` feat: first-run localized guide to-dos behind a one-shot seeded flag (1.1.0) |
 | tag | `v1.0.0`、`v1.0.1`、`v1.1.0`（工作区干净） |
@@ -17,7 +17,7 @@
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
 | 校验基线 | 三个 JS 文件 `node --check` 通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（见第 3 节） |
 | 门禁 | 1.1.0 时 0 error / 5 warn / 2 info，`safeToPublish: true` |
-| 市场条目 | 已上架：PR #14253 已合并（`category: ui`，网站显示在 **UI Enhancements**）。分类应为 `tools`，修正 PR **#14477** 已开、待合并 |
+| 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540** 待合并 |
 
 ## 2. 架构地图
 
@@ -115,7 +115,7 @@ plugin_manager set_bundle target=dsh-matrix-todo enabled=true
 
 ## 6. 已知限制与下一步候选
 
-- [ ] **市场分类修正 PR #14477 待合并**：把 `data/plugins/Zhang-Eli__dsh-matrix-todo.yml` 的 `category: ui` 改成 `tools`（站点标签 `ui → UI Enhancements`、`tools → Tools & Capabilities`）。合并后网站自动更新，不需要发 npm 版本。本地副本在工作区根 `Zhang-Eli__dsh-matrix-todo.yml` 已同步为 `tools`。
+- [x] **市场分类修正 PR #14477 已合并**（2026-11 前后）：条目 `category` 现为 `tools`。账号改名（Zhang-Eli → wzvx）后条目文件随之迁移，重命名 PR **#16540**（`data/plugins/wzvx__dsh-matrix-todo.yml`）待合并；本地副本在 `Documents\dsh-github-trending\adp-fork`（fork 工作树，分支 `rename-matrix-todo-owner`）。合并后网站自动更新，不需要发 npm 版本。
 - [ ] **没有提交到仓库的测试**：现有校验都是临时脚本（第 3 节可复制）。若要长期维护，建议把 store 冒烟固化成 `test/store.test.mjs` 用 `node --test` 跑。
 - [ ] `seed` 的 Host 侧护栏只认 `seeded` 标志：若某天出现「文件有 todo 但 seeded 为 false」的中间态（例如外部手写数据），Client 因 `todos.length > 0` 不会触发，但直接调接口仍可追加。如需更强保证，可在 `store.seed()` 里也加 `state.todos.length > 0` 的短路。
 - [ ] 待办上限 500 条（`MAX_TODOS`），超出返回 `invalid-input`；面板未做专门的「已达上限」提示，只在消息区显示错误。
