@@ -1,7 +1,7 @@
 # dsh-matrix-todo 开发交接
 
 > 给下一个开发 session 的「项目记忆」。发版或收工时更新；新 session 开场先读这份文档，
-> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-11-11（1.1.0 发布后）。
+> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-11-18（1.1.1 发布后）。
 
 ## 1. 当前状态
 
@@ -9,14 +9,14 @@
 | --- | --- |
 | 仓库路径 | `C:\Users\Administrator\Documents\dsh-matrix-todo\dsh-matrix-todo` |
 | 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
-| git HEAD | `4bd19e4` feat: first-run localized guide to-dos behind a one-shot seeded flag (1.1.0) |
-| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`（工作区干净） |
-| npm | `dsh-matrix-todo@1.1.0`（latest），1.1.0 shasum `f906e2ee430cc18f2a1f496ac05611ba1901af0d` |
-| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.0 |
+| git HEAD | `b664504` Release 1.1.1: GitHub account rename Zhang-Eli -> wzvx |
+| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`（工作区干净） |
+| npm | `dsh-matrix-todo@1.1.1`（latest），1.1.1 shasum `2b175bd3982f1cfc9f94893a53783fae15eca593`（registry 与本地 pack 逐字节一致） |
+| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.1 |
 | 本地安装 | profile `desktop` 的 `package.json:13` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
 | 校验基线 | 三个 JS 文件 `node --check` 通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（见第 3 节） |
-| 门禁 | 1.1.0 时 0 error / 5 warn / 2 info，`safeToPublish: true` |
+| 门禁 | 1.1.1 为纯元数据版：`publish_gate` 工具本 session 不可用，改跑技能阶段 1 结构自检 + `node --check`（3 个 JS）+ `npm pack --dry-run`（11 文件），全部通过 |
 | 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540** 待合并 |
 
 ## 2. 架构地图
