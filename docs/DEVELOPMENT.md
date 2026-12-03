@@ -1,7 +1,7 @@
 # dsh-matrix-todo 开发交接
 
 > 给下一个开发 session 的「项目记忆」。发版或收工时更新；新 session 开场先读这份文档，
-> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-11-18（1.1.1 发布后）。
+> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-12-03（1.1.2 发布后）。
 
 ## 1. 当前状态
 
@@ -9,15 +9,15 @@
 | --- | --- |
 | 仓库路径 | `C:\Users\Administrator\Documents\dsh-matrix-todo\dsh-matrix-todo` |
 | 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
-| git HEAD | `b664504` Release 1.1.1: GitHub account rename Zhang-Eli -> wzvx |
-| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`（工作区干净） |
-| npm | `dsh-matrix-todo@1.1.1`（latest），1.1.1 shasum `2b175bd3982f1cfc9f94893a53783fae15eca593`（registry 与本地 pack 逐字节一致） |
-| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.1 |
-| 本地安装 | profile `desktop` 的 `package.json:13` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
+| git HEAD | `76067ce` Release 1.1.2: sliding tab pill, cross-frame header cleanup, EN copy alignment |
+| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`、`v1.1.2`（`v1.1.2` == HEAD；工作区干净，已推送 origin/main） |
+| npm | `dsh-matrix-todo@1.1.2`（latest），shasum `491b6fe24aa56297b3b06c30dfa4a9b49966ab50`，unpackedSize `135755`，11 文件；本次 registry shasum 与本地 `npm pack --dry-run` 完全一致（1.1.1 当初两者不等：registry 会重排 tarball，见第 5 节） |
+| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.2（已自动置为 Latest） |
+| 本地安装 | profile `desktop` 的 `package.json:16` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
-| 校验基线 | 三个 JS 文件 `node --check` 通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（见第 3 节） |
-| 门禁 | 1.1.1 为纯元数据版：`publish_gate` 工具本 session 不可用，改跑技能阶段 1 结构自检 + `node --check`（3 个 JS）+ `npm pack --dry-run`（11 文件），全部通过 |
-| 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540** 待合并 |
+| 校验基线 | 1.1.2 复跑全绿：三个 JS 文件语法检查通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（order `CBDA`、reload 5、`seeded true`、`frame grid`、fresh `seeded false`）；`npm pack --dry-run` = 11 文件 / 37.0 kB |
+| 门禁 | 1.1.2 用 workspace 根的 `_gate_run.mjs` 直接驱动 publish-gate 引擎（`publish_gate` 工具不在本 session SDK 里）：`safeToPublish=true`，0 error / 3 warn（`client-double-load`、`tool-none-registered`、`no-tests`）/ 1 info（`unscoped-name`），unpackedSize 135755，报告写 `_gate_report_matrix.json` |
+| 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540 已合并**（2026-11-18），条目现为 `data/plugins/wzvx__dsh-matrix-todo.yml`；条目**没有 version 字段**，所以发新 npm 版本不需要开市场 PR |
 
 ## 2. 架构地图
 
@@ -25,7 +25,7 @@
 | --- | --- |
 | `index.js`（123 行） | Host 半。`export const inject = ['webServer']`；`PREFIX = '/matrix-todo/api/'`；`ACTIONS` = list/seed/create/update/toggle/remove/clearCompleted/reorder + 特判 `saveSettings`；`resultOf()` 统一返回 `{ todos, settings, seeded }`；同源护栏 `refusalOf()`（优先 `ctx.get('connection').requestRejection`，否则 loopback + host + `sec-fetch-site`/`origin` 校验）→ 非 GUI 请求 403；`apply()` 里 `store.load()` 后注册 prefix 路由，`ctx.effect` 清理时 `store.close()` |
 | `lib/store.js`（511 行） | 唯一状态源。`createStore({ file })`：内存 `{ todos, settings, reordered, seeded, corrupt, sealed }` + 串行写队列；原子写（tmp + rename）；坏文件备份为 `todos.corrupt-<ts>.json`；`DEFAULT_SETTINGS` 与 `VERSION = 1`、`MAX_TODOS = 500`；`resolveDataFile()` 默认 `$DSH_PROFILE_DIR/data/dsh-matrix-todo/todos.json`；所有入参在写内存前 sanitize（title 1–200、dueDate `YYYY-MM-DD`、ratio 0.2–0.8 三位小数） |
-| `client.js`（2108 行） | Client 半，单文件。模块工厂内常量：`NS='matrixTodo'`、`PANEL_ID='matrix-todo'`、`API_PREFIX='matrix-todo/api/'`、`ORDER=21`、`AUTHOR_URL/REPO_URL/ISSUES_URL`、`DEFAULT_SETTINGS`（需与 store 同步）、`EN`/`ZH` 字典（各 87 键）、`CSS` 数组。组件：`DatePickerPanel`(428)、`PanelIcon`(561)、`SettingsPanel`(708)、`TodoRow`(898)、`QuadrantCard`(1118)、`CompletedList`(1349)、`TodoPage`(1402)。挂载：`ctx.locale.register(NS,{en,zh})`、`sidebar.panellist`（label 为 thunk）、`main`（key=matrix-todo，inject `t/localeSource/setNavLabel`） |
+| `client.js`（2129 行 / 98305 B） | Client 半，单文件。模块工厂内常量：`NS='matrixTodo'`、`PANEL_ID='matrix-todo'`、`API_PREFIX='matrix-todo/api/'`、`ORDER=21`、`AUTHOR_URL/REPO_URL/ISSUES_URL`、`DEFAULT_SETTINGS`（需与 store 同步）、`EN`/`ZH` 字典（各 87 键）、`CSS` 数组。组件：`DatePickerPanel`(428)、`PanelIcon`(561)、`SettingsPanel`(708)、`TodoRow`(898)、`QuadrantCard`(1118)、`CompletedList`(1349)、`TodoPage`(1402)。挂载：`ctx.locale.register(NS,{en,zh})`、`sidebar.panellist`（label 为 thunk）、`main`（key=matrix-todo，inject `t/localeSource/setNavLabel`） |
 | `locale/en.json`、`locale/zh.json` | **只含 `meta.title` / `meta.description`**（侧栏与插件页展示用）。真正的 UI 文案在 `client.js` 的 `EN`/`ZH` 里，两处不要混淆 |
 | `cordis.patch.yml` | `insert: [{ id: matrix-todo, name: dsh-matrix-todo }]` |
 | `package.json` | 包名/版本/元数据；`dsh.bundle.patch` 与 `dsh.client`（platform=web, immediately, inject locale+sidebar）决定安装行为 |
@@ -35,7 +35,7 @@
 ## 3. 常用命令
 
 ```bash
-cd /d/Documents/deepseek-harness/default-workspace/matrix-todo
+cd "/c/Users/Administrator/Documents/dsh-matrix-todo/dsh-matrix-todo"
 
 # 语法 + JSON + 字典键数 + CSS 花括号
 node --input-type=module --check < client.js && node --check index.js && node --check lib/store.js
@@ -74,8 +74,8 @@ rmSync(dir,{recursive:true,force:true}); console.log('SMOKE OK');
 门禁（发版前）：
 
 ```bash
-cd /d/Documents/deepseek-harness/default-workspace
-node _gate_run.mjs "D:/Documents/deepseek-harness/default-workspace/matrix-todo" _gate_report_matrix.json
+cd "/c/Users/Administrator/Documents/dsh-matrix-todo"
+node _gate_run.mjs "C:/Users/Administrator/Documents/dsh-matrix-todo/dsh-matrix-todo" _gate_report_matrix.json
 ```
 
 本地重载插件（改过 `index.js`/`lib/` 之后必须；只改 `client.js` 走 HMR 即可）：
@@ -100,6 +100,9 @@ plugin_manager set_bundle target=dsh-matrix-todo enabled=true
 ## 5. 关键设计与坑
 
 - **不要加模块级「只加载一次」守卫**：`client.js` 整个工厂会在 HMR / 禁用再启用时用新 rev 重新执行，永久 guard 会让面板再也注册不上。门禁的 `client-double-load` 告警是误报，1.0.1 专门撤销过一次。
+- **改完版本号 `git status` 可能说没动**：ops 写文件会保留 mtime，而 `1.1.1`→`1.1.2` 是同长度替换，git 的 stat 缓存据此认为 `package.json` 未变，连 `git add -A` 都不会把它放进索引（表现为 commit 里版本还是旧值）。核对：`git rev-parse :package.json` vs `git hash-object package.json`。不等就 `git hash-object -w package.json`，再 `git update-index --add --cacheinfo 100644,<hash>,package.json`，然后 `git cat-file -p :package.json` 确认版本行；提交前 `git diff --cached --stat` 应当是三个文件。注意 `hash-object` 不带 `-w` 只打印哈希不落库，直接拿它喂 `--cacheinfo` 会得到 `invalid object ... Error building trees`。
+- **registry shasum 不一定等于本地 pack shasum**：1.1.1 本地 pack 是 `9cff586e71212380e10a720db2c032d9e118c10f`，registry 却是 `2b175bd3982f1cfc9f94893a53783fae15eca593`（npm 会重排 tarball）；1.1.2 两者一致（`491b6fe24aa56297b3b06c30dfa4a9b49966ab50`）。不一致不代表发错，先比 `dist.unpackedSize`（135755）与文件数（11）。
+- **`publish_gate` 工具不在当前 SDK 时**：跑 workspace 根的 `_gate_run.mjs`，它用绝对 `file:///C:/Users/Administrator/.dsh/profiles/desktop/node_modules/@bushizhanghan/dsh-publish-gate/lib/engine.js` 引引擎（裸包名在本工作区解析不到），组装顺序镜像插件 `index.js:142-185`：`runStaticChecks` + `runArtifactChecks` + `checkTestRun` + `checkVersionTaken` + `straySeverities` + `renderReport`。git 相关告警依赖 `origin/main`，所以**先 push 再跑门禁**，否则 `git-tag-elsewhere` 会拿旧远端头报假警。
 - **数组顺序即显示顺序**：`reordered === false` 时列表按 `createdAt` 倒序派生；首次 `reorder` 后置 `true` 并持久化。`reorder` 必须先校验 `beforeId` 再改数组（早期版本先 splice 后校验，抛错会丢行）；`beforeId === id` 视为原位 no-op。
 - **侧栏名称不是响应式的**：`label` 是 thunk，改名后必须 `dispose` 再 `ctx.slots.register`（`mountSidebarRow` 里已封装），否则侧栏文字不变。
 - **截止日期不用原生 `<input type="date">`**：需要「单击预览、双击确认并创建」，原生控件做不到，所以 `DatePickerPanel` 完全自绘（单击 `onPick`、双击 `onCommit`、外点/Esc 关闭、空间不足向上翻转）。
