@@ -107,7 +107,7 @@ window.__ModuleLoader__.load({
       'toast.cheer.6': 'Finished, and that still counts.',
       'toast.cheer.7': 'Overdue but done. That matters.',
       'toast.cheer.8': 'Cheer up — try one day earlier next time.',
-      'empty.completed': 'No completed to-dos yet.',
+      'empty.completed': 'Less is More.',
       'completed.heading': 'Completed',
       'completed.clear': 'Clear completed',
       'completed.confirm': 'Confirm clear',
@@ -198,7 +198,7 @@ window.__ModuleLoader__.load({
       'toast.cheer.6': '完成了，给自己一点宽容',
       'toast.cheer.7': '逾期也完成了，值得肯定',
       'toast.cheer.8': '加油，下一次试着提前一天',
-      'empty.completed': '还没有已完成的事项。',
+      'empty.completed': 'Less is More.',
       'completed.heading': '已完成',
       'completed.clear': '清空已完成',
       'completed.confirm': '确认清空',
@@ -1731,7 +1731,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'ez-page', ref: pageRef, style: { '--ez-font-size': String(settings.fontSize) + 'px' } },
+        { className: 'ez-page ez-page--' + settings.frame, ref: pageRef, style: { '--ez-font-size': String(settings.fontSize) + 'px' } },
         h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
         h(
           'div',
@@ -1750,7 +1750,13 @@ window.__ModuleLoader__.load({
               { className: 'ez-head-actions' },
               h(
                 'div',
-                { className: 'ez-seg', role: 'group', 'aria-label': t('page.subtitle') },
+                {
+                  className: 'ez-seg ez-seg--slide',
+                  role: 'group',
+                  'aria-label': t('page.subtitle'),
+                  'data-active': view,
+                },
+                h('span', { className: 'ez-seg-thumb', 'aria-hidden': true }),
                 tab('matrix', t('view.matrix'), open.length),
                 tab('completed', t('view.completed'), completed.length),
               ),
@@ -1893,6 +1899,21 @@ window.__ModuleLoader__.load({
       '.ez-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}',
       '.ez-icon-btn.is-on{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}',
       '.ez-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      // Cross frame has no outer border anywhere, so the header controls drop their
+      // hairline wrapper too and read as plain text over the page background.
+      '.ez-page--cross .ez-head-actions .ez-seg{border-color:transparent}',
+      '.ez-page--cross .ez-head-actions .ez-icon-btn{border-color:transparent}',
+      // Sliding header segment. Equal-width cells come from an auto-sized grid
+      // (repeat(2,minmax(max-content,1fr))), so the thumb can be positioned with pure
+      // CSS: one cell is exactly calc(50% - 2px) of the padding box, translateX(100%)
+      // lands it on the second cell. Track and thumb are derived from the label ink
+      // instead of bg-layer-1/2, which are indistinguishable from a white page in the
+      // light theme; the plain-token declarations stay as fallbacks for color-mix().
+      '.ez-seg--slide{display:inline-grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:0;position:relative;background:var(--dsw-alias-bg-layer-1);background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,var(--dsw-alias-bg-base))}',
+      '.ez-seg-thumb{position:absolute;z-index:0;top:2px;left:2px;width:calc(50% - 2px);height:calc(100% - 4px);border-radius:7px;background:var(--dsw-alias-bg-layer-2);background:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,var(--dsw-alias-bg-base));transition:transform .24s cubic-bezier(.32,.72,0,1)}',
+      '.ez-seg--slide .ez-seg-btn{position:relative;z-index:1;justify-content:center;background:transparent}',
+      '.ez-seg--slide[data-active="completed"] .ez-seg-thumb{transform:translateX(100%)}',
+      '@media (prefers-reduced-motion:reduce){.ez-seg-thumb{transition:none}}',
       '.ez-settings{display:flex;flex:none;flex-direction:column;gap:10px;margin-top:14px;padding:12px 14px;border:.5px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}',
       '.ez-set-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}',
       '.ez-set-about{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:4px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l1)}',

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2
+
+- Completed-view empty state now reads "Less is More." in both locales
+  (English previously said "No completed to-dos yet.").
+- Quadrant/completed switcher is a sliding pill instead of a fixed label: the
+  fill is derived from the label ink, so it stays visible on light backgrounds
+  where the host layer token is effectively white, and it animates between the
+  two tabs (`prefers-reduced-motion` disables the slide).
+- In the Cross frame style the header controls no longer draw their own
+  hairline wrapper, so the quadrant cross lines are the only lines on screen.
+
 ## 1.1.1
 
 - GitHub account rename: the repository moved from
