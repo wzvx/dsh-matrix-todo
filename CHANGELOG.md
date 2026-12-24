@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Host compatibility: declare `engines.dsh` as `>=0.2.1-rc.5` (minimum only, no upper bound) in `package.json`, and state the same requirement in the README badge and prerequisite tables.
+
 ## 1.1.2
 
 - Completed-view empty state now reads "Less is More." in both locales

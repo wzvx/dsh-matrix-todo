@@ -1,5 +1,6 @@
 <p align="center">
   <img alt="node" src="https://img.shields.io/badge/node-%3E%3D22-3178c6" />
+  <img alt="dsh" src="https://img.shields.io/badge/DSH-%3E%3D0.2.1--rc.5-2563eb" />
   <img alt="npm" src="https://img.shields.io/npm/v/dsh-matrix-todo?label=dsh-matrix-todo" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-2ea44f" />
 </p>
@@ -48,7 +49,7 @@ DeepSeek Harness 的侧栏四象限待办插件。主界面就是艾森豪威尔
 
 | 项目 | 要求 |
 |---|---|
-| DeepSeek Harness | 桌面版已安装可用 |
+| DeepSeek Harness | 桌面版已安装可用，DSH `>=0.2.1-rc.5` |
 | 运行环境 | Host 自带 Node.js ≥ 22，无需单独安装 |
 | 权限 | 可读写 Harness profile 数据目录 |
 
@@ -194,7 +195,7 @@ The same panel (plain background version):
 
 | Item | Requirement |
 |---|---|
-| DeepSeek Harness | Desktop version installed and working |
+| DeepSeek Harness | Desktop version installed and working, DSH `>=0.2.1-rc.5` |
 | Runtime | Node.js ≥ 22 shipped with the Host — nothing extra to install |
 | Permissions | Read/write access to the Harness profile data directory |
 
