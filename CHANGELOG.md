@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+- Sidebar due reminder: the 「四象限待办」/「Todo matrix」sidebar label turns
+  red when any open to-do is overdue and yellow when any open to-do is due
+  today. Overdue wins when both exist, completed rows never count, and the
+  label returns to its normal color once nothing is due. The reminder is
+  injected through the row's trailing slot and uses the same
+  `--dsw-alias-state-error-primary` / `--dsw-alias-state-warn-primary` tokens
+  as the panel, so it follows light and dark themes.
+- The sidebar reminder stays live without keeping the panel open: every list
+  the panel loads or mutates is published immediately, and the marker polls
+  the cached list every 30 seconds (midnight rollover) and refreshes when the
+  page becomes visible again.
+- Added offline regression tests in `test/sidebar-due.test.mjs` (run with
+  `npm test` / `node --test`) covering tone priority, completed rows, panel to
+  sidebar sync, stale-response protection, midnight rollover, double
+  evaluation and plugin re-activation, plus a `test` script in `package.json`.
+
 ## 1.1.3
 
 - Host compatibility: declare `engines.dsh` as `>=0.2.1-rc.5` (minimum only, no upper bound) in `package.json`, and state the same requirement in the README badge and prerequisite tables.

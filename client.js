@@ -578,6 +578,130 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /*
+     * Sidebar due reminder. The Host renders the sidebar row itself, so the
+     * plugin cannot style its label directly. The row's trailing slot instead
+     * carries an invisible marker whose `data-ez-due-tone` attribute drives a
+     * global stylesheet that recolors the row's title: red when any open to-do is
+     * overdue, yellow when any open to-do is due today, red winning over yellow.
+     * The panel writes every list it adopts; the marker also loads the list on
+     * its own so the reminder works before the panel has ever been opened.
+     */
+    const DUE_TONE_ATTR = 'data-ez-due-tone';
+    const SIDEBAR_STYLE_ATTR = 'data-matrix-todo-sidebar';
+    const DUE_POLL_MS = 30 * 1000;
+    const NO_DUE = Object.freeze({ tone: 'none', overdue: 0, today: 0 });
+    let dueSnapshot = NO_DUE;
+    const dueListeners = new Set();
+    /** Latest full list known to the page; null until either side loads one. */
+    let sharedTodos = null;
+    /** Bumped on every adopted list so a late refresh cannot overwrite newer data. */
+    let sharedRevision = 0;
+
+    /** Sidebar reminder CSS; the title is the row's second child without an id. */
+    const SIDEBAR_CSS = [
+      '.ez-sidebar-due{display:none}',
+      'button:has([data-ez-due-tone="red"])>span:nth-child(2):not([id]){color:var(--dsw-alias-state-error-primary)}',
+      'button:has([data-ez-due-tone="yellow"])>span:nth-child(2):not([id]){color:var(--dsw-alias-state-warn-primary)}',
+    ].join('\n');
+
+    /** Summarise open to-dos for the sidebar: red beats yellow, done rows never count. */
+    function summarizeDue(todos) {
+      let overdue = 0;
+      let today = 0;
+      if (Array.isArray(todos)) {
+        for (const todo of todos) {
+          if (todo === null || typeof todo !== 'object' || todo.done === true) continue;
+          const state = dueStateOf(todo.dueDate);
+          if (state === 'overdue') overdue += 1;
+          else if (state === 'today') today += 1;
+        }
+      }
+      const tone = overdue > 0 ? 'red' : today > 0 ? 'yellow' : 'none';
+      if (tone === 'none') return NO_DUE;
+      return { tone, overdue, today };
+    }
+
+    function publishDueSummary(next) {
+      if (next.tone === dueSnapshot.tone && next.overdue === dueSnapshot.overdue && next.today === dueSnapshot.today) return;
+      dueSnapshot = next;
+      for (const listener of Array.from(dueListeners)) {
+        try {
+          listener();
+        } catch {
+          // One broken subscriber must not stop the others.
+        }
+      }
+    }
+
+    /** Adopt a full list from the panel or a sidebar refresh as the latest snapshot. */
+    function adoptTodos(todos) {
+      sharedTodos = Array.isArray(todos) ? todos : [];
+      sharedRevision += 1;
+      publishDueSummary(summarizeDue(sharedTodos));
+    }
+
+    /** Recompute the tone against today's key without a round trip (midnight rollover). */
+    function refreshDueFromCache() {
+      if (sharedTodos === null) return false;
+      publishDueSummary(summarizeDue(sharedTodos));
+      return true;
+    }
+
+    /** Sidebar refresh: best-effort list read that yields to newer local data. */
+    async function refreshDueFromHost() {
+      const revision = sharedRevision;
+      try {
+        const result = await fetchApi('list');
+        if (revision !== sharedRevision) return;
+        if (Array.isArray(result.todos)) adoptTodos(result.todos);
+      } catch {
+        // The panel surfaces transport errors; a reminder must stay silent.
+      }
+    }
+
+    function subscribeDueSummary(listener) {
+      dueListeners.add(listener);
+      return () => {
+        dueListeners.delete(listener);
+      };
+    }
+
+    function getDueSummary() {
+      return dueSnapshot;
+    }
+
+    /**
+     * Invisible marker in the sidebar row's trailing slot. Its attribute drives
+     * the label color through SIDEBAR_CSS; it also keeps the cached list fresh
+     * across midnight and whenever the page returns to the foreground.
+     */
+    function SidebarDueMarker() {
+      const summary = useSyncExternalStore(subscribeDueSummary, getDueSummary);
+      useEffect(() => {
+        void refreshDueFromHost();
+        const onVisible = () => {
+          if (document.visibilityState === 'visible') void refreshDueFromHost();
+        };
+        const timer = window.setInterval(() => {
+          if (!refreshDueFromCache()) void refreshDueFromHost();
+        }, DUE_POLL_MS);
+        document.addEventListener('visibilitychange', onVisible);
+        return () => {
+          window.clearInterval(timer);
+          document.removeEventListener('visibilitychange', onVisible);
+        };
+      }, []);
+      const tone = summary.tone;
+      return h('span', {
+        className: 'ez-sidebar-due',
+        [DUE_TONE_ATTR]: tone === 'none' ? undefined : tone,
+        'data-ez-due-overdue': String(summary.overdue),
+        'data-ez-due-today': String(summary.today),
+        'aria-hidden': 'true',
+      });
+    }
+
     /** Small inline glyph factory: stroked `paths` in `currentColor`. */
     function glyph(paths, size) {
       const edge = size ?? 14;
@@ -1440,7 +1564,11 @@ window.__ModuleLoader__.load({
       const saveTimer = useRef(null);
 
       const applyResult = useCallback((result) => {
-        setTodos(Array.isArray(result.todos) ? result.todos : []);
+        const nextTodos = Array.isArray(result.todos) ? result.todos : [];
+        setTodos(nextTodos);
+        // The sidebar row is rendered by the Host, so keep its reminder state
+        // in sync with every list the panel adopts (load, seed, mutations).
+        adoptTodos(nextTodos);
         if (result.settings !== undefined && settingsDirty.current !== true) {
           const next = sanitizeSettings(result.settings);
           setSettings(next);
@@ -2071,6 +2199,20 @@ window.__ModuleLoader__.load({
           getSnapshot: () => ctx.locale.getSnapshot(),
         });
 
+        // The reminder stylesheet must exist even while the main panel is not
+        // mounted, so it lives on the document rather than inside TodoPage.
+        ctx.effect(() => {
+          if (typeof document === 'undefined') return undefined;
+          for (const node of document.querySelectorAll('style[' + SIDEBAR_STYLE_ATTR + ']')) node.remove();
+          const style = document.createElement('style');
+          style.setAttribute(SIDEBAR_STYLE_ATTR, '');
+          style.textContent = SIDEBAR_CSS;
+          document.head.appendChild(style);
+          return () => {
+            if (style.parentNode !== null) style.parentNode.removeChild(style);
+          };
+        }, 'matrix-todo: sidebar due styles');
+
         // The sidebar row text can be renamed from the settings panel. The slot
         // label is a thunk read on projection, so renaming re-registers the row
         // to make the sidebar show the new text immediately.
@@ -2111,6 +2253,19 @@ window.__ModuleLoader__.load({
             }
           };
         });
+
+        // The marker that colors the sidebar title; the Host renders trailing
+        // content inside the row's button and describes the row with it.
+        ctx.slots.inject('sidebar.panellist.trailing', () =>
+          ctx.slots.register(
+            {
+              name: 'sidebar.panellist.trailing',
+              id: PANEL_ID,
+              order: ORDER,
+            },
+            SidebarDueMarker,
+          ),
+        );
 
         ctx.slots.inject('main', () =>
           ctx.slots.register(

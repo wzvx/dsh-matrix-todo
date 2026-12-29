@@ -18,7 +18,7 @@
 DeepSeek Harness 的侧栏四象限待办插件。主界面就是艾森豪威尔矩阵（重要 × 紧急），右上角一键切换「已完成」视图；所有数据只存在你本机的一个 JSON 文件里。
 
 - **不是一条长列表**：待办天然落在「立即做 / 计划做 / 委托做 / 别做」四个象限，拖到别的象限就自动改「重要 / 紧急」标记
-- **到期会提醒**：当天到期加粗警示，逾期整行转红；日期（`11-15`）或倒计时（`7d`、`-3d`）两种显示可切换
+- **到期会提醒**：当天到期加粗警示、逾期整行转红；侧栏的「四象限待办」标题也会同步变色——有逾期待办变红、只有当天到期待办变黄，全部完成后自动恢复；日期（`11-15`）或倒计时（`7d`、`-3d`）两种显示可切换
 - **首开有引导**：第一次打开且清单为空时，自动写入 7 条本地化引导待办，覆盖四个象限的用法；删掉后不再出现
 - **布局随你调**：紧急列左右、边框风格、象限底色、圆角、字号、行列比例（拖中心圆点，双击复位）
 - **跟随主题**：界面颜色全部取自 Harness 主题 token，明暗外观自动适配
@@ -42,6 +42,7 @@ DeepSeek Harness 的侧栏四象限待办插件。主界面就是艾森豪威尔
 | 待办行 | 勾选完成；双击标题就地编辑；日期固定在最右侧 |
 | 象限空白处 /「＋ 添加」 | 就地新增一条属于该象限的待办 |
 | 矩阵中心圆点 | 拖动调整行列比例，双击恢复均分 |
+| 侧栏入口（四象限待办） | 标题文字随到期状态变色：有逾期待办变红，只有当天到期待办变黄，无到期项时恢复默认 |
 
 ## 3. 快速开始
 
@@ -136,7 +137,7 @@ dsh plugin --profile desktop remove dsh-matrix-todo
 清空全部待办，把 `todos.json` 里的 `seeded` 改成 `false`，重启 Harness 再打开面板。
 
 **待办怎么变红了？**
-截止日期已过。今天到期会加粗警示，逾期日期和标题都转红；设置里可在「日期 / 倒计时」两种显示间切换。
+截止日期已过。今天到期会加粗警示，逾期日期和标题都转红；侧栏的「四象限待办」标题也会同步提醒：有逾期待办时变红，只有当天到期待办时变黄。设置里可在「日期 / 倒计时」两种显示间切换。
 
 **手改 todos.json 好像没生效？**
 非法值会被忽略并回落默认。请退出 Harness 后再编辑，或改完重启让它重新读取。
@@ -164,7 +165,7 @@ MIT © wzvx，详见 `LICENSE`。
 A sidebar four-quadrant to-do plugin for DeepSeek Harness. The main view is the Eisenhower matrix (important × urgent), with a one-click "Completed" toggle in the top-right corner. All data lives on your machine in a single JSON file.
 
 - **Not one long list**: every to-do naturally lands in one of four quadrants — *Do now / Plan it / Delegate / Don't do* — and dragging it to another quadrant flips its important/urgent flags for you
-- **Due-date nudges**: items due today are bolded, overdue rows turn red; switch between calendar dates (`11-15`) and countdowns (`7d`, `-3d`)
+- **Due-date nudges**: items due today are bolded and overdue rows turn red; the sidebar entry title mirrors the urgency (red when any open item is overdue, yellow when only today's items are due) and returns to normal once nothing is due; switch between calendar dates (`11-15`) and countdowns (`7d`, `-3d`)
 - **Guided first run**: on the very first open with an empty list, 7 localized seed to-dos appear covering all four quadrants; delete them and they never come back
 - **Layout you control**: urgent column left or right, border style, quadrant tints, corner radius, font size, row/column ratios (drag the center dot, double-click to reset)
 - **Theme-aware**: every color comes from Harness theme tokens, so light and dark mode both just work
@@ -188,6 +189,7 @@ The same panel (plain background version):
 | To-do row | Check to complete; double-click the title to edit in place; the due date is pinned to the far right |
 | Empty quadrant space / "＋ Add" | Create a new to-do belonging to that quadrant right there |
 | Matrix center dot | Drag to resize row/column ratios; double-click to restore the even split |
+| Sidebar entry (Four-Quadrant To-Do) | Title text follows the due state: red while any open item is overdue, yellow while only today's items are due, normal otherwise |
 
 ## Quick start
 
@@ -282,7 +284,7 @@ Restart DeepSeek Harness — panels load at startup.
 Clear all to-dos, set `seeded` to `false` in `todos.json`, restart Harness and open the panel.
 
 **Why is a to-do red?**
-Its due date has passed. Items due today are bolded; overdue dates and titles turn red. You can switch between the "date / countdown" display in settings.
+Its due date has passed. Items due today are bolded; overdue dates and titles turn red. The sidebar "Four-Quadrant To-Do" title mirrors the signal: red when any open item is overdue, yellow when only today's items are due. You can switch between the "date / countdown" display in settings.
 
 **My manual edits to todos.json didn't take effect?**
 Invalid values are ignored and fall back to defaults. Edit the file after quitting Harness, or restart it so the file is re-read.
