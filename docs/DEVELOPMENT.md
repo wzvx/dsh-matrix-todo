@@ -9,14 +9,14 @@
 | --- | --- |
 | 仓库路径 | `C:\Users\Administrator\Documents\dsh-matrix-todo\dsh-matrix-todo` |
 | 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
-| git HEAD | 发布提交 `3d902ed` Release 1.2.0: sidebar due-date reminder；tag `v1.2.0` 指此提交，其后仅有本文档状态更新的 docs 提交，HEAD 会领先 1 个提交 |
+| git HEAD | 发布提交 `3d902ed` Release 1.2.0: sidebar due-date reminder；tag `v1.2.0` 指此提交，其后只有 docs 状态更新提交，HEAD 会领先若干提交（以 `git log` 为准） |
 | tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`、`v1.1.2`、`v1.1.3`、`v1.2.0`（`v1.2.0` == `3d902ed`，已推送 origin） |
 | npm | `dsh-matrix-todo@1.2.0`（latest），shasum `37a30d1d5e49c305814460dfd98231c489b84a9d`，unpackedSize `150954`，11 文件；registry shasum 与本地 `npm pack --dry-run` 一致（发布后约 4 分钟可见） |
 | GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.2.0（Latest；`v1.1.3` 只有 tag/npm，没有 GitHub Release） |
 | 本地安装 | profile `desktop` 的 `package.json:16` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
 | 校验基线 | 1.2.0 工作区复跑全绿：三个 JS 文件语法检查通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（order `CBDA`、reload 5、`seeded true`、`frame grid`、fresh `seeded false`）；`npm test` 10/10 通过（`test/sidebar-due.test.mjs`）；`npm pack --dry-run` = 11 文件 / 42.2 kB / unpacked 151.0 kB |
-| 门禁 | 1.2.0 提交并 push 后复跑 `_gate_run.mjs`：`safeToPublish=true`，0 error / 2 warn（`client-double-load`、`tool-none-registered`，均为已知误报）/ 1 info（`unscoped-name`），unpackedSize 150954；`no-tests`、`git-uncommitted`、`git-tag-missing` 均消除 |
+| 门禁 | 发布前（发布提交 `3d902ed` + tag `v1.2.0`，尚未上 registry）复跑 `_gate_run.mjs`：`safeToPublish=true`，0 error / 2 warn（`client-double-load`、`tool-none-registered`，均为已知误报）/ 1 info（`unscoped-name`），unpackedSize 150954；`no-tests`、`git-uncommitted`、`git-tag-missing` 均消除。发布后复跑会变成 1 error / 3 warn：`version-taken`（1.2.0 已在 registry，预期）+ `git-tag-elsewhere`（docs 提交在 tag 之后，预期），不是回归；下次发版前先 bump 版本 |
 | 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540 已合并**（2026-11-18），条目现为 `data/plugins/wzvx__dsh-matrix-todo.yml`；条目**没有 version 字段**，所以发新 npm 版本不需要开市场 PR |
 
 ## 2. 架构地图
