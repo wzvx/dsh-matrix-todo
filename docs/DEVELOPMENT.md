@@ -1,7 +1,7 @@
 # dsh-matrix-todo 开发交接
 
 > 给下一个开发 session 的「项目记忆」。发版或收工时更新；新 session 开场先读这份文档，
-> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-12-29（1.2.0 侧栏到期提醒开发完成，待提交/发布）。
+> 再读 `CHANGELOG.md` 与 `git log --oneline -10`。最后更新：2026-12-29（1.2.0 已发布）。
 
 ## 1. 当前状态
 
@@ -9,14 +9,14 @@
 | --- | --- |
 | 仓库路径 | `C:\Users\Administrator\Documents\dsh-matrix-todo\dsh-matrix-todo` |
 | 远端 | https://github.com/wzvx/dsh-matrix-todo（`origin`，分支 `main`） |
-| git HEAD | `d3bfc15` Release 1.1.3: declare DSH compatibility >=0.2.1-rc.5；当前工作区在 HEAD 之上有 1.2.0 侧栏到期提醒改动（`client.js`、`package.json`、`README.md`、`CHANGELOG.md`、`docs/DEVELOPMENT.md`、`test/`），未提交 |
-| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`、`v1.1.2`、`v1.1.3`（`v1.1.3` == HEAD；1.2.0 尚未提交、未打 tag） |
-| npm | `dsh-matrix-todo@1.1.3`（latest），shasum `98dd884e33d957c2709463722aa98ead40e7a618`，unpackedSize `142624`；本地工作区已是 1.2.0 未发布 |
-| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.1.2（Latest；`v1.1.3` 只有 tag/npm，没有 GitHub Release） |
+| git HEAD | 发布提交 `3d902ed` Release 1.2.0: sidebar due-date reminder；tag `v1.2.0` 指此提交，其后仅有本文档状态更新的 docs 提交，HEAD 会领先 1 个提交 |
+| tag | `v1.0.0`、`v1.0.1`、`v1.1.0`、`v1.1.1`、`v1.1.2`、`v1.1.3`、`v1.2.0`（`v1.2.0` == `3d902ed`，已推送 origin） |
+| npm | `dsh-matrix-todo@1.2.0`（latest），shasum `37a30d1d5e49c305814460dfd98231c489b84a9d`，unpackedSize `150954`，11 文件；registry shasum 与本地 `npm pack --dry-run` 一致（发布后约 4 分钟可见） |
+| GitHub Release | https://github.com/wzvx/dsh-matrix-todo/releases/tag/v1.2.0（Latest；`v1.1.3` 只有 tag/npm，没有 GitHub Release） |
 | 本地安装 | profile `desktop` 的 `package.json:16` 用 `link:` 指向本目录；bundle patch row `id: matrix-todo` |
 | 数据文件 | `%DSH_PROFILE_DIR%/data/dsh-matrix-todo/todos.json`（本机现 5 条、`seeded: true`、默认设置） |
 | 校验基线 | 1.2.0 工作区复跑全绿：三个 JS 文件语法检查通过；EN/ZH 字典各 87 键；CSS 花括号配平 0；store 冒烟 9 项通过（order `CBDA`、reload 5、`seeded true`、`frame grid`、fresh `seeded false`）；`npm test` 10/10 通过（`test/sidebar-due.test.mjs`）；`npm pack --dry-run` = 11 文件 / 42.2 kB / unpacked 151.0 kB |
-| 门禁 | 1.2.0 工作区用 `_gate_run.mjs` 运行：`safeToPublish=true`，0 error / 4 warn（`client-double-load`、`tool-none-registered`、`git-uncommitted`、`git-tag-missing`）/ 1 info（`unscoped-name`），unpackedSize 150954；`no-tests` 已消除（测试入库）。`git-uncommitted` 与 `git-tag-missing` 是未提交/未打 tag 的预期项；提交并 push 后复跑一次 |
+| 门禁 | 1.2.0 提交并 push 后复跑 `_gate_run.mjs`：`safeToPublish=true`，0 error / 2 warn（`client-double-load`、`tool-none-registered`，均为已知误报）/ 1 info（`unscoped-name`），unpackedSize 150954；`no-tests`、`git-uncommitted`、`git-tag-missing` 均消除 |
 | 市场条目 | 已上架：PR #14253 合并；分类修正 PR **#14477 已合并**（`category: tools`，网站显示 **Tools & Capabilities**）。账号改名后条目迁到 `wzvx__dsh-matrix-todo.yml`，重命名 PR **#16540 已合并**（2026-11-18），条目现为 `data/plugins/wzvx__dsh-matrix-todo.yml`；条目**没有 version 字段**，所以发新 npm 版本不需要开市场 PR |
 
 ## 2. 架构地图
@@ -126,7 +126,7 @@ plugin_manager set_bundle target=dsh-matrix-todo enabled=true
 
 - [x] **市场分类修正 PR #14477 已合并**（2026-11 前后）：条目 `category` 现为 `tools`。账号改名后条目已迁到 `wzvx__dsh-matrix-todo.yml`（重命名 PR **#16540** 已合并，2026-11-18，见第 1 节）。
 - [x] **测试已入库**：`test/sidebar-due.test.mjs`（10 项）覆盖双 eval、注册与样式、红/黄/无三态、完成行忽略、面板→侧栏同步、慢响应保护、跨午夜与关→开重注册；store 冒烟仍是第 3 节临时脚本，可后续固化成 `test/store.test.mjs`。
-- [ ] **1.2.0 尚未提交/发布**：当前改动在工作区；发版按第 4 节走。提交前先 `git diff` 核对 6 个文件（`client.js`、`package.json`、`README.md`、`CHANGELOG.md`、`docs/DEVELOPMENT.md`、`test/`），并记得 `git tag v1.2.0` / push / GitHub Release。
+- [x] **1.2.0 已发布**（2026-12-29）：发布提交 `3d902ed`，tag `v1.2.0`，npm `1.2.0`（shasum `37a30d1d5e49c305814460dfd98231c489b84a9d`），GitHub Release 已建；市场条目 `wzvx__dsh-matrix-todo.yml` 已存在且无 `version` 字段，本次不需要市场 PR。
 - [ ] **侧栏折叠时不显示文字**：颜色提醒只作用于展开状态的标题；若折叠成图标栏也想提醒，需要再给 glyph 上色或加角标（Host DOM 结构见第 5 节）。
 - [ ] `seed` 的 Host 侧护栏只认 `seeded` 标志：若某天出现「文件有 todo 但 seeded 为 false」的中间态（例如外部手写数据），Client 因 `todos.length > 0` 不会触发，但直接调接口仍可追加。如需更强保证，可在 `store.seed()` 里也加 `state.todos.length > 0` 的短路。
 - [ ] 待办上限 500 条（`MAX_TODOS`），超出返回 `invalid-input`；面板未做专门的「已达上限」提示，只在消息区显示错误。
